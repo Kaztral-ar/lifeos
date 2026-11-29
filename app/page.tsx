@@ -31,6 +31,7 @@ export default function Home() {
     finally { setLoading(false); }
   }, []);
   useEffect(() => { fetch("/api/auth/session").then(r => r.json()).then(s => { setConnected(s.connected); setWorkspace(s.workspaceName || ""); if (s.connected) load(); }).catch(() => setConnected(false)); }, [load]);
+  useEffect(() => { if (new URLSearchParams(window.location.search).get("connection") === "setup") setError("Notion sign-in is not configured yet. Add NOTION_OAUTH_CLIENT_ID, NOTION_OAUTH_CLIENT_SECRET, APP_URL and AUTH_SECRET in Vercel → Project Settings → Environment Variables, then redeploy."); }, []);
   const progress = data?.progress || 0;
   const taskCount = data?.tasks.length || 0;
   const habitCount = data?.habits.length || 0;
