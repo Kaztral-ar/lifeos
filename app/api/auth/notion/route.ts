@@ -1,12 +1,15 @@
 import { randomBytes } from "node:crypto";
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 
 export const dynamic = "force-dynamic";
 
-export async function GET() {
+export async function GET(request: NextRequest) {
   const clientId = process.env.NOTION_OAUTH_CLIENT_ID;
   const appUrl = process.env.APP_URL;
-  if (!clientId || !appUrl) return NextResponse.json({ error: "Notion OAuth is not configured. Add NOTION_OAUTH_CLIENT_ID and APP_URL in Vercel." }, { status: 503 });
+  if (!clientId || !appUrl) {
+    const response = NextResponse.redirect(new URL("/?connection=setup", request.url));
+    return response;
+  }
   const redirectUri = process.env.NOTION_REDIRECT_URI || new URL("/api/auth/notion/callback", appUrl).toString();
   const state = randomBytes(24).toString("hex");
   const url = new URL("https://api.notion.com/v1/oauth/authorize");
