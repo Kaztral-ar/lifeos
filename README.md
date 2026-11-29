@@ -1,42 +1,21 @@
 # LIFE OS
 
-A clean, light-mode personal dashboard connected to your Notion workspace.
+A personal operating system built with Next.js, Supabase Auth and Postgres. Designed for a calm daily overview across tasks, habits, sleep, BDS study, workouts and goals.
 
-## Features
-- Connect by pasting your LIFE OS Notion page URL
-- Verify page access and sync the dashboard
-- Daily task checklist and completion percentage
-- Active habits with per-day check-ins
-- Sleep log with automatic duration calculation
-- Study-time summary
-- Responsive dashboard
-- Encrypted, HTTP-only session cookie; integration token never enters browser JavaScript
+## Stack
+- Next.js App Router + TypeScript
+- Supabase Auth (email/password)
+- Supabase Postgres with Row Level Security
+- Responsive dashboard UI
 
-## Connect your Notion page
+## Setup
+1. Create a Supabase project.
+2. Run the SQL schema supplied for LIFE OS in the Supabase SQL Editor.
+3. Add `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` to Vercel (and `.env.local` locally).
+4. Install dependencies and run `npm run dev`.
 
-1. Open [Notion integrations](https://www.notion.so/profile/integrations) and create an **Internal integration**.
-2. Grant the integration **Read content**, **Update content**, and **Insert content** capabilities.
-3. Copy its internal integration secret and add it as `NOTION_TOKEN` in Vercel environment variables. Also add `AUTH_SECRET` (a random secret of at least 32 characters).
-4. Open your LIFE OS root page in Notion, choose **Share → Invite**, and invite the integration you created. If a database is not nested under that page, share that database separately.
-5. Redeploy the Vercel project.
-6. Open LIFE OS, paste the root page URL, and click **Connect & Sync**.
+## Security
+Every user-owned table has Row Level Security policies restricting access to `auth.uid()`. Only the publishable key is used in the browser. Never expose a Supabase secret/service-role key in frontend code.
 
-The URL does not grant access by itself. The integration must be explicitly shared with the page. The integration token stays on the server and is stored in an encrypted, HTTP-only browser session after page access is verified.
-
-## Database access
-
-The dashboard reads and updates the LIFE OS database IDs configured in the environment variables. Existing BDS notes and exam trackers are not modified.
-
-## Local development
-
-Requires Node.js 20 or newer.
-
-```bash
-npm install
-cp .env.example .env.local
-npm run dev
-```
-
-## Deploy
-
-Import this repository into Vercel and add the environment variables from `.env.example`. Never commit `NOTION_TOKEN` or `AUTH_SECRET`.
+## Modules
+Overview, daily tasks, habits, sleep logs, BDS study sessions, workouts and goals.
