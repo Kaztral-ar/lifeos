@@ -191,3 +191,9 @@ footer span { color: var(--green); }
 @keyframes modal-rise { from { opacity: 0; transform: translateY(9px) scale(.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
 @media (hover: none) { .task-delete { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .modalbackdrop, .delete-modal { animation: none; } }
+
+
+.hold-hint { margin: -3px 0 9px; color: #a0a89b; font-size: 10px; }
+.taskrow { touch-action: pan-y; }
+.task-delete { color: #bd5148; background: #fff3f1; border-color: #f5e0dc; opacity: 1; }
+.task-delete:hover { background: #ffe7e3; border-color: #efc9c2; }
