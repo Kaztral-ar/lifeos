@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { Activity, ArrowUpRight, BookOpen, Check, CheckCircle2, Clock3, Moon, Plus, RefreshCw, Sparkles, Target, TrendingUp } from "lucide-react";
+import { Activity, ArrowUpRight, BookOpen, Check, CheckCircle2, Clock3, Moon, Plus, RefreshCw, Sparkles, Target, TrendingUp, LogOut } from "lucide-react";
 
 type Task = { id: string; title: string; completed: boolean; priority: string; category: string };
 type Habit = { id: string; title: string; category: string; completed: boolean; checkinId: string | null };
@@ -10,6 +10,8 @@ const prettyDate = (date: string) => new Date(`${date}T12:00:00`).toLocaleDateSt
 
 export default function Home() {
   const [data, setData] = useState<Dashboard | null>(null);
+  const [connected, setConnected] = useState<boolean | null>(null);
+  const [workspace, setWorkspace] = useState("");
   const [error, setError] = useState("");
   const [taskTitle, setTaskTitle] = useState("");
   const [loading, setLoading] = useState(false);
@@ -28,7 +30,7 @@ export default function Home() {
     } catch (e: any) { setError(e.message); }
     finally { setLoading(false); }
   }, []);
-  useEffect(() => { load(); }, [load]);
+  useEffect(() => { fetch("/api/auth/session").then(r => r.json()).then(s => { setConnected(s.connected); setWorkspace(s.workspaceName || ""); if (s.connected) load(); }).catch(() => setConnected(false)); }, [load]);
   const progress = data?.progress || 0;
   const taskCount = data?.tasks.length || 0;
   const habitCount = data?.habits.length || 0;
@@ -65,6 +67,8 @@ export default function Home() {
     setSleepOpen(false); await load();
   }
   const remaining = Math.max(0, (data?.total || 0) - (data?.completed || 0));
+  if (connected === null) return <main className="auth-shell"><div className="auth-card"><span className="brand-mark"><Sparkles size={19}/></span><h1>Loading LIFE OS</h1><p>Checking your Notion connection…</p></div></main>;
+  if (!connected) return <main className="auth-shell"><div className="auth-card"><span className="brand-mark"><Sparkles size={19}/></span><div className="eyebrow">YOUR PERSONAL COMMAND CENTRE</div><h1>Life, in one place<span>.</span></h1><p>Connect your Notion workspace to access your tasks, habits, sleep and study dashboard.</p><a className="notion-login" href="/api/auth/notion"><span className="notion-logo">N</span> Continue with Notion <ArrowUpRight size={16}/></a><small className="auth-note">Secure authorization via Notion. LIFE OS only accesses pages and databases you approve.</small></div></main>;
   return <main className="shell">
     <aside className="sidebar">
       <div className="brand"><span className="brand-mark"><Sparkles size={19}/></span><span>LIFE OS</span></div>
@@ -73,7 +77,7 @@ export default function Home() {
       <div className="sidebar-bottom"><div className="notion-dot"/> Powered by Notion</div>
     </aside>
     <section className="main">
-      <header className="topbar"><div><div className="eyebrow">YOUR PERSONAL COMMAND CENTRE</div><div className="top-title">Overview</div></div><button className="icon-button" onClick={load} aria-label="Refresh"><RefreshCw size={17} className={loading ? "spin" : ""}/></button></header>
+      <header className="topbar"><div><div className="eyebrow">YOUR PERSONAL COMMAND CENTRE</div><div className="top-title">Overview</div><div className="workspace-label">Connected · {workspace}</div></div><div className="top-actions"><button className="icon-button" onClick={load} aria-label="Refresh"><RefreshCw size={17} className={loading ? "spin" : ""}/></button><button className="icon-button" onClick={async()=>{await fetch("/api/auth/notion",{method:"DELETE"});setConnected(false);setData(null);}} aria-label="Disconnect Notion" title="Disconnect Notion"><LogOut size={16}/></button></div></header>
       {error && <div className="alert"><strong>Connection issue</strong><span>{error}</span><small>Check your environment values and confirm your Notion integration has access to every LIFE OS database.</small></div>}
       <div className="welcome"><div><div className="eyebrow">{data ? prettyDate(data.date).toUpperCase() : "YOUR DAY, IN FOCUS"}</div><h1>Make today count<span>.</span></h1><p>A little progress, repeated daily, changes everything.</p></div><div className="welcome-icon"><Sparkles size={28}/></div></div>
       <div className="stats">
