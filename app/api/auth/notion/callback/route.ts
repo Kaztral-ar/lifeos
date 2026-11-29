@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getNotionSession, sealSession, sessionCookieName } from "@/lib/session";
+import { sealSession, sessionCookieName } from "@/lib/session";
 
 export const dynamic = "force-dynamic";
 
