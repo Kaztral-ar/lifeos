@@ -12,6 +12,8 @@ export default function Home() {
   const [data, setData] = useState<Dashboard | null>(null);
   const [connected, setConnected] = useState<boolean | null>(null);
   const [workspace, setWorkspace] = useState("");
+  const [pageUrl, setPageUrl] = useState("");
+  const [connecting, setConnecting] = useState(false);
   const [error, setError] = useState("");
   const [taskTitle, setTaskTitle] = useState("");
   const [loading, setLoading] = useState(false);
@@ -32,6 +34,16 @@ export default function Home() {
   }, []);
   useEffect(() => { fetch("/api/auth/session").then(r => r.json()).then(s => { setConnected(s.connected); setWorkspace(s.workspaceName || ""); if (s.connected) load(); }).catch(() => setConnected(false)); }, [load]);
   useEffect(() => { if (new URLSearchParams(window.location.search).get("connection") === "setup") setError("Notion sign-in is not configured yet. Add NOTION_OAUTH_CLIENT_ID, NOTION_OAUTH_CLIENT_SECRET, APP_URL and AUTH_SECRET in Vercel → Project Settings → Environment Variables, then redeploy."); }, []);
+  async function connectNotion(e: React.FormEvent) {
+    e.preventDefault(); setConnecting(true); setError("");
+    try {
+      const response = await fetch("/api/connect", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ pageUrl }) });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "Unable to connect this Notion page.");
+      setConnected(true); setWorkspace(result.workspaceName || "Notion workspace"); await load();
+    } catch (e: any) { setError(e.message); }
+    finally { setConnecting(false); }
+  }
   const progress = data?.progress || 0;
   const taskCount = data?.tasks.length || 0;
   const habitCount = data?.habits.length || 0;
@@ -69,7 +81,7 @@ export default function Home() {
   }
   const remaining = Math.max(0, (data?.total || 0) - (data?.completed || 0));
   if (connected === null) return <main className="auth-shell"><div className="auth-card"><span className="brand-mark"><Sparkles size={19}/></span><h1>Loading LIFE OS</h1><p>Checking your Notion connection…</p></div></main>;
-  if (!connected) return <main className="auth-shell"><div className="auth-card"><span className="brand-mark"><Sparkles size={19}/></span><div className="eyebrow">YOUR PERSONAL COMMAND CENTRE</div><h1>Life, in one place<span>.</span></h1><p>Connect your Notion workspace to access your tasks, habits, sleep and study dashboard.</p>{error && <div className="alert"><strong>Setup required</strong><span>{error}</span></div>}<a className="notion-login" href="/api/auth/notion"><span className="notion-logo">N</span> Continue with Notion <ArrowUpRight size={16}/></a><small className="auth-note">Secure authorization via Notion. LIFE OS only accesses pages and databases you approve.</small></div></main>;
+  if (!connected) return <main className="auth-shell"><div className="auth-card"><span className="brand-mark"><Sparkles size={19}/></span><div className="eyebrow">YOUR PERSONAL COMMAND CENTRE</div><h1>Life, in one place<span>.</span></h1><p>Paste your LIFE OS Notion page link. We’ll verify access and sync your dashboard.</p>{error && <div className="alert"><strong>Connection issue</strong><span>{error}</span></div>}<form className="connect-form" onSubmit={connectNotion}><label htmlFor="notion-page-url">Notion page URL</label><input id="notion-page-url" type="url" value={pageUrl} onChange={e=>setPageUrl(e.target.value)} placeholder="https://www.notion.so/your-workspace/LIFE-OS-..." required/><button className="notion-login" type="submit" disabled={connecting}>{connecting ? "Connecting…" : "Connect & Sync"} <ArrowUpRight size={16}/></button></form><small className="auth-note">Before connecting, open your LIFE OS page in Notion → Share → Invite your integration. Your page and databases remain in your Notion workspace.</small></div></main>;
   return <main className="shell">
     <aside className="sidebar">
       <div className="brand"><span className="brand-mark"><Sparkles size={19}/></span><span>LIFE OS</span></div>
@@ -78,7 +90,7 @@ export default function Home() {
       <div className="sidebar-bottom"><div className="notion-dot"/> Powered by Notion</div>
     </aside>
     <section className="main">
-      <header className="topbar"><div><div className="eyebrow">YOUR PERSONAL COMMAND CENTRE</div><div className="top-title">Overview</div><div className="workspace-label">Connected · {workspace}</div></div><div className="top-actions"><button className="icon-button" onClick={load} aria-label="Refresh"><RefreshCw size={17} className={loading ? "spin" : ""}/></button><button className="icon-button" onClick={async()=>{await fetch("/api/auth/notion",{method:"DELETE"});setConnected(false);setData(null);}} aria-label="Disconnect Notion" title="Disconnect Notion"><LogOut size={16}/></button></div></header>
+      <header className="topbar"><div><div className="eyebrow">YOUR PERSONAL COMMAND CENTRE</div><div className="top-title">Overview</div><div className="workspace-label">Connected · {workspace}</div></div><div className="top-actions"><button className="icon-button" onClick={load} aria-label="Refresh"><RefreshCw size={17} className={loading ? "spin" : ""}/></button><button className="icon-button" onClick={async()=>{await fetch("/api/auth/notion",{method:"DELETE"});setConnected(false);setData(null);setWorkspace("");}} aria-label="Disconnect Notion" title="Disconnect Notion"><LogOut size={16}/></button></div></header>
       {error && <div className="alert"><strong>Connection issue</strong><span>{error}</span><small>Check your environment values and confirm your Notion integration has access to every LIFE OS database.</small></div>}
       <div className="welcome"><div><div className="eyebrow">{data ? prettyDate(data.date).toUpperCase() : "YOUR DAY, IN FOCUS"}</div><h1>Make today count<span>.</span></h1><p>A little progress, repeated daily, changes everything.</p></div><div className="welcome-icon"><Sparkles size={28}/></div></div>
       <div className="stats">
