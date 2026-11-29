@@ -4,7 +4,7 @@ import {createClient} from "@/lib/supabase/client";
 import {Activity,BookOpen,Check,CheckCircle2,ChevronRight,CircleUserRound,Dumbbell,Flame,Goal,LayoutDashboard,LogOut,Moon,Plus,Sparkles,Target} from "lucide-react";
 const db=createClient();
 const today=()=>new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Kolkata",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
-const starters=[["Consistent wake-up","Morning",7],["Morning hygiene & skincare","Self-care",7],["Drink enough water","Health",7],["Walk or move","Health",5],["Focused BDS study","Study",6],["Coding / personal development","Personal",4],["Evening skincare","Self-care",7],["Consistent bedtime","Sleep",7]];
+const starters=[["Consistent wake-up","Morning",7],["Morning hygiene & skincare","Self-care",7],["Drink enough water","Health",7],["Walk or move","Health",5],["Focused BDS study","Study",6],["Coding / personal development","Personal",4],["Evening skincare","Self-care",7],["Consistent bedtime","Sleep",7]] as const;
 const sections=["Overview","Tasks","Habits","Study","Sleep","Workouts","Goals"] as const;
 export default function Home(){
  const [session,S]=useState<any>(null),[email,E]=useState(""),[password,P]=useState(""),[signup,U]=useState(false),[error,Err]=useState(""),[busy,B]=useState(false),[section,Sec]=useState<string>("Overview");
