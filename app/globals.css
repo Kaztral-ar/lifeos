@@ -282,3 +282,9 @@ footer span { color: var(--green); }
   .nav { padding: 5px 0; font-size: 8px; gap: 3px; }
   .nav > span { letter-spacing: -.02em; }
 }
+
+.sleep-assessment { grid-column: 1 / -1; display:flex; flex-direction:column; gap:6px; padding:15px 16px; border:1px solid var(--line); border-radius:12px; background:#f7f9f5; }
+.sleep-assessment > span { color:#98a091; font-size:9px; font-weight:800; letter-spacing:.13em; }
+.sleep-assessment > strong { color:var(--green-dark); font:800 25px Manrope; letter-spacing:-.04em; }
+.sleep-assessment > b { color:var(--green); font-size:12px; }
+.sleep-assessment > small { color:#879181; font-size:11px; line-height:1.5; }
