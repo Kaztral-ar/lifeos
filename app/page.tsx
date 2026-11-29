@@ -1,122 +1,42 @@
 "use client";
-
-import { useCallback, useEffect, useState } from "react";
-import { Activity, ArrowUpRight, BookOpen, Check, CheckCircle2, Clock3, Moon, Plus, RefreshCw, Sparkles, Target, TrendingUp, LogOut } from "lucide-react";
-
-type Task = { id: string; title: string; completed: boolean; priority: string; category: string };
-type Habit = { id: string; title: string; category: string; completed: boolean; checkinId: string | null };
-type Dashboard = { date: string; tasks: Task[]; habits: Habit[]; sleep: null | { duration: number; bedtime: string; wakeTime: string }; studyMinutes: number; progress: number; completed: number; total: number };
-const prettyDate = (date: string) => new Date(`${date}T12:00:00`).toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long" });
-
-export default function Home() {
-  const [data, setData] = useState<Dashboard | null>(null);
-  const [connected, setConnected] = useState<boolean | null>(null);
-  const [workspace, setWorkspace] = useState("");
-  const [pageUrl, setPageUrl] = useState("");
-  const [connecting, setConnecting] = useState(false);
-  const [error, setError] = useState("");
-  const [taskTitle, setTaskTitle] = useState("");
-  const [loading, setLoading] = useState(false);
-  const [sleepOpen, setSleepOpen] = useState(false);
-  const [bedtime, setBedtime] = useState("23:00");
-  const [wakeTime, setWakeTime] = useState("07:00");
-  const [quality, setQuality] = useState("Good");
-
-  const load = useCallback(async () => {
-    setLoading(true); setError("");
-    try {
-      const response = await fetch("/api/dashboard");
-      const result = await response.json();
-      if (!response.ok) throw new Error(result.error || "Unable to load your dashboard.");
-      setData(result);
-    } catch (e: any) { setError(e.message); }
-    finally { setLoading(false); }
-  }, []);
-  useEffect(() => { fetch("/api/auth/session").then(r => r.json()).then(s => { setConnected(s.connected); setWorkspace(s.workspaceName || ""); if (s.connected) load(); }).catch(() => setConnected(false)); }, [load]);
-  useEffect(() => { if (new URLSearchParams(window.location.search).get("connection") === "setup") setError("Notion sign-in is not configured yet. Add NOTION_OAUTH_CLIENT_ID, NOTION_OAUTH_CLIENT_SECRET, APP_URL and AUTH_SECRET in Vercel → Project Settings → Environment Variables, then redeploy."); }, []);
-  async function connectNotion(e: React.FormEvent) {
-    e.preventDefault(); setConnecting(true); setError("");
-    try {
-      const response = await fetch("/api/connect", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ pageUrl }) });
-      const result = await response.json();
-      if (!response.ok) throw new Error(result.error || "Unable to connect this Notion page.");
-      setConnected(true); setWorkspace(result.workspaceName || "Notion workspace"); await load();
-    } catch (e: any) { setError(e.message); }
-    finally { setConnecting(false); }
-  }
-  const progress = data?.progress || 0;
-  const taskCount = data?.tasks.length || 0;
-  const habitCount = data?.habits.length || 0;
-
-  async function addTask(e: React.FormEvent) {
-    e.preventDefault();
-    if (!taskTitle.trim() || !data) return;
-    const response = await fetch("/api/tasks", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ title: taskTitle, due: data.date }) });
-    const result = await response.json();
-    if (!response.ok) { setError(result.error); return; }
-    setTaskTitle(""); await load();
-  }
-  async function toggleTask(task: Task) {
-    const response = await fetch("/api/tasks", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: task.id, completed: !task.completed }) });
-    if (!response.ok) { const r = await response.json(); setError(r.error); return; }
-    await load();
-  }
-  async function toggleHabit(habit: Habit) {
-    const method = habit.checkinId ? "PATCH" : "POST";
-    const body = habit.checkinId ? { id: habit.checkinId, completed: !habit.completed } : { habitId: habit.id, habitName: habit.title, date: data?.date, completed: true };
-    const response = await fetch("/api/habits", { method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
-    if (!response.ok) { const r = await response.json(); setError(r.error); return; }
-    await load();
-  }
-  async function saveSleep(e: React.FormEvent) {
-    e.preventDefault(); if (!data) return;
-    const date = data.date;
-    const wakeDate = new Date(`${date}T${wakeTime}:00`);
-    const bedtimeDate = new Date(`${date}T${bedtime}:00`);
-    if (bedtimeDate >= wakeDate) bedtimeDate.setDate(bedtimeDate.getDate() - 1);
-    const response = await fetch("/api/sleep", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ date, bedtime: bedtimeDate.toISOString(), wakeTime: wakeDate.toISOString(), quality }) });
-    const result = await response.json();
-    if (!response.ok) { setError(result.error); return; }
-    setSleepOpen(false); await load();
-  }
-  const remaining = Math.max(0, (data?.total || 0) - (data?.completed || 0));
-  if (connected === null) return <main className="auth-shell"><div className="auth-card"><span className="brand-mark"><Sparkles size={19}/></span><h1>Loading LIFE OS</h1><p>Checking your Notion connection…</p></div></main>;
-  if (!connected) return <main className="auth-shell"><div className="auth-card"><span className="brand-mark"><Sparkles size={19}/></span><div className="eyebrow">YOUR PERSONAL COMMAND CENTRE</div><h1>Life, in one place<span>.</span></h1><p>Paste your LIFE OS Notion page link. We’ll verify access and sync your dashboard.</p>{error && <div className="alert"><strong>Connection issue</strong><span>{error}</span></div>}<form className="connect-form" onSubmit={connectNotion}><label htmlFor="notion-page-url">Notion page URL</label><input id="notion-page-url" type="url" value={pageUrl} onChange={e=>setPageUrl(e.target.value)} placeholder="https://www.notion.so/your-workspace/LIFE-OS-..." required/><button className="notion-login" type="submit" disabled={connecting}>{connecting ? "Connecting…" : "Connect & Sync"} <ArrowUpRight size={16}/></button></form><small className="auth-note">Before connecting, open your LIFE OS page in Notion → Share → Invite your integration. Your page and databases remain in your Notion workspace.</small></div></main>;
-  return <main className="shell">
-    <aside className="sidebar">
-      <div className="brand"><span className="brand-mark"><Sparkles size={19}/></span><span>LIFE OS</span></div>
-      <div className="side-label">WORKSPACE</div>
-      <a className="nav active"><Activity size={17}/> Overview</a><a className="nav"><CheckCircle2 size={17}/> Daily tasks</a><a className="nav"><Target size={17}/> Habits</a><a className="nav"><Moon size={17}/> Sleep</a><a className="nav"><BookOpen size={17}/> Study</a>
-      <div className="sidebar-bottom"><div className="notion-dot"/> Powered by Notion</div>
-    </aside>
-    <section className="main">
-      <header className="topbar"><div><div className="eyebrow">YOUR PERSONAL COMMAND CENTRE</div><div className="top-title">Overview</div><div className="workspace-label">Connected · {workspace}</div></div><div className="top-actions"><button className="icon-button" onClick={load} aria-label="Refresh"><RefreshCw size={17} className={loading ? "spin" : ""}/></button><button className="icon-button" onClick={async()=>{await fetch("/api/auth/notion",{method:"DELETE"});setConnected(false);setData(null);setWorkspace("");}} aria-label="Disconnect Notion" title="Disconnect Notion"><LogOut size={16}/></button></div></header>
-      {error && <div className="alert"><strong>Connection issue</strong><span>{error}</span><small>Check your environment values and confirm your Notion integration has access to every LIFE OS database.</small></div>}
-      <div className="welcome"><div><div className="eyebrow">{data ? prettyDate(data.date).toUpperCase() : "YOUR DAY, IN FOCUS"}</div><h1>Make today count<span>.</span></h1><p>A little progress, repeated daily, changes everything.</p></div><div className="welcome-icon"><Sparkles size={28}/></div></div>
-      <div className="stats">
-        <article className="stat-card"><div className="stat-head">Daily completion <CheckCircle2 size={17}/></div><div className="stat-value">{progress}<small>%</small></div><div className="meter"><span style={{width:`${progress}%`}}/></div><div className="stat-foot">{data?.completed || 0} done · {remaining} left</div></article>
-        <article className="stat-card"><div className="stat-head">Sleep last logged <Moon size={17}/></div><div className="stat-value">{data?.sleep ? data.sleep.duration.toFixed(1) : "—"}<small>{data?.sleep ? " hrs" : ""}</small></div><div className="stat-foot">{data?.sleep ? "Sleep record saved" : "No sleep entry for today"}</div></article>
-        <article className="stat-card"><div className="stat-head">Habits today <Target size={17}/></div><div className="stat-value">{data?.habits.filter(h=>h.completed).length || 0}<small>/{habitCount}</small></div><div className="stat-foot">Daily habit check-ins</div></article>
-        <article className="stat-card"><div className="stat-head">Study time <BookOpen size={17}/></div><div className="stat-value">{Math.floor((data?.studyMinutes || 0)/60)}<small>h {(data?.studyMinutes || 0)%60}m</small></div><div className="stat-foot">Logged study sessions</div></article>
-      </div>
-      <div className="content-grid">
-        <section className="panel tasks-panel"><div className="panel-head"><div><div className="panel-title">Today's checklist</div><div className="panel-subtitle">Keep the important things moving</div></div><span className="count-pill">{data?.completed || 0}/{data?.total || 0}</span></div>
-          <form className="add-task" onSubmit={addTask}><input value={taskTitle} onChange={e=>setTaskTitle(e.target.value)} placeholder="Add a task for today…"/><button type="submit" aria-label="Add task"><Plus size={18}/></button></form>
-          <div className="task-list">{(data?.tasks || []).map(task=><button key={task.id} className={`task-row ${task.completed ? "done" : ""}`} onClick={()=>toggleTask(task)}><span className="check-circle">{task.completed ? <Check size={13}/> : null}</span><span className="task-name">{task.title}</span><span className={`priority ${task.priority.toLowerCase()}`}>{task.priority}</span></button>)}{!taskCount && <div className="empty">No tasks planned yet. Add your first task above.</div>}</div>
-        </section>
-        <section className="panel habits-panel"><div className="panel-head"><div><div className="panel-title">Daily habits</div><div className="panel-subtitle">Small actions, strong routines</div></div><span className="count-pill">{data?.habits.filter(h=>h.completed).length || 0}/{habitCount}</span></div>
-          <div className="habit-list">{(data?.habits || []).map(habit=><button key={habit.id} className={`habit-row ${habit.completed ? "done" : ""}`} onClick={()=>toggleHabit(habit)}><span className="check-circle">{habit.completed ? <Check size={13}/> : null}</span><span className="habit-copy"><strong>{habit.title}</strong><small>{habit.category}</small></span></button>)}{!habitCount && <div className="empty">Your active habits will appear here.</div>}</div>
-        </section>
-      </div>
-      <div className="bottom-grid">
-        <section className="panel sleep-panel"><div className="panel-head"><div><div className="panel-title">Sleep tracker</div><div className="panel-subtitle">Protect your recovery</div></div><Moon size={18}/></div>
-          {data?.sleep ? <div className="sleep-result"><strong>{data.sleep.duration.toFixed(1)} hours</strong><span>Last recorded sleep</span></div> : <div className="sleep-empty">Log your bedtime and wake-up time to start tracking sleep.</div>}
-          <button className="secondary-button" onClick={()=>setSleepOpen(!sleepOpen)}>{sleepOpen ? "Close form" : "Log sleep"} <ArrowUpRight size={15}/></button>
-          {sleepOpen && <form className="sleep-form" onSubmit={saveSleep}><label>Bedtime<input type="time" value={bedtime} onChange={e=>setBedtime(e.target.value)}/></label><label>Wake-up time<input type="time" value={wakeTime} onChange={e=>setWakeTime(e.target.value)}/></label><label>Sleep quality<select value={quality} onChange={e=>setQuality(e.target.value)}><option>Great</option><option>Good</option><option>Fair</option><option>Poor</option></select></label><button className="primary-button" type="submit">Save sleep log</button></form>}
-        </section>
-        <section className="panel focus-panel"><div className="panel-head"><div><div className="panel-title">Today's focus</div><div className="panel-subtitle">Your progress at a glance</div></div><TrendingUp size={18}/></div><div className="focus-number">{progress}%</div><div className="focus-caption">of your planned actions completed</div><div className="focus-tip"><Clock3 size={16}/><span>Consistency beats intensity. Aim for a steady day, not a perfect one.</span></div></section>
-      </div>
-      <footer>Built around your life. Your records stay in your Notion workspace.</footer>
-    </section>
-  </main>;
+import {useEffect,useState} from "react";
+import {createClient} from "@/lib/supabase/client";
+import {Activity,BookOpen,Check,CheckCircle2,ChevronRight,CircleUserRound,Dumbbell,Flame,Goal,LayoutDashboard,LogOut,Moon,Plus,Sparkles,Target} from "lucide-react";
+const db=createClient();
+const today=()=>new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Kolkata",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
+const starters=[["Consistent wake-up","Morning",7],["Morning hygiene & skincare","Self-care",7],["Drink enough water","Health",7],["Walk or move","Health",5],["Focused BDS study","Study",6],["Coding / personal development","Personal",4],["Evening skincare","Self-care",7],["Consistent bedtime","Sleep",7]];
+const sections=["Overview","Tasks","Habits","Study","Sleep","Workouts","Goals"] as const;
+export default function Home(){
+ const [session,S]=useState<any>(null),[email,E]=useState(""),[password,P]=useState(""),[signup,U]=useState(false),[error,Err]=useState(""),[busy,B]=useState(false),[section,Sec]=useState<string>("Overview");
+ const [tasks,T]=useState<any[]>([]),[habits,H]=useState<any[]>([]),[checks,C]=useState<any[]>([]),[sleep,Sl]=useState<any>(null),[study,St]=useState<any[]>([]),[workouts,W]=useState<any[]>([]),[goals,G]=useState<any[]>([]);
+ const [task,Q]=useState(""),[subject,Su]=useState("BDS"),[topic,To]=useState(""),[mins,Mi]=useState("45"),[bedtime,Bed]=useState("23:00"),[wake,Wake]=useState("07:00"),[quality,Qu]=useState("Good"),[goal,Go]=useState("");
+ useEffect(()=>{db.auth.getSession().then(({data})=>S(data.session));const {data:{subscription}}=db.auth.onAuthStateChange((_e,s)=>S(s));return()=>subscription.unsubscribe()},[]);
+ async function load(){if(!session)return;const d=today();const [a,b,c,d1,e,f,g]=await Promise.all([db.from("tasks").select("*").eq("due_date",d).order("created_at"),db.from("habits").select("*").eq("active",true),db.from("habit_checkins").select("*").eq("checkin_date",d),db.from("sleep_logs").select("*").eq("sleep_date",d).order("created_at",{ascending:false}).limit(1),db.from("study_logs").select("*").eq("studied_at",d),db.from("workout_logs").select("*").eq("workout_date",d),db.from("goals").select("*").eq("status","active")]);const err=[a,b,c,d1,e,f,g].find(x=>x.error);if(err){Err(err.error.message);return}T(a.data||[]);H(b.data||[]);C(c.data||[]);Sl(d1.data?.[0]||null);St(e.data||[]);W(f.data||[]);G(g.data||[])}
+ useEffect(()=>{if(session)load()},[session]);
+ useEffect(()=>{if(!session)return;(async()=>{const {data}=await db.from("habits").select("id").limit(1);if(!data?.length){await db.from("habits").insert(starters.map(([title,category,target_days])=>({title,category,target_days})));load()}})()},[session]);
+ async function auth(e:React.FormEvent){e.preventDefault();B(true);Err("");const r=signup?await db.auth.signUp({email,password}):await db.auth.signInWithPassword({email,password});if(r.error)Err(r.error.message);else if(signup)Err("Check your email to confirm your account, then sign in.");B(false)}
+ async function addTask(e:React.FormEvent){e.preventDefault();if(!task.trim())return;const r=await db.from("tasks").insert({title:task,due_date:today()});if(r.error)Err(r.error.message);else{Q("");load()}}
+ async function toggleTask(x:any){const r=await db.from("tasks").update({completed:!x.completed,completed_at:!x.completed?new Date().toISOString():null}).eq("id",x.id);if(r.error)Err(r.error.message);else load()}
+ async function toggleHabit(x:any){const old=checks.find(c=>c.habit_id===x.id);const r=old?await db.from("habit_checkins").update({completed:!old.completed}).eq("id",old.id):await db.from("habit_checkins").insert({habit_id:x.id,checkin_date:today()});if(r.error)Err(r.error.message);else load()}
+ async function saveSleep(e:React.FormEvent){e.preventDefault();const d=today();let b=new Date(d+"T"+bedtime),w=new Date(d+"T"+wake);if(w<=b)w.setDate(w.getDate()+1);const r=await db.from("sleep_logs").insert({sleep_date:d,bedtime:b.toISOString(),wake_time:w.toISOString(),quality});if(r.error)Err(r.error.message);else load()}
+ async function saveStudy(e:React.FormEvent){e.preventDefault();const r=await db.from("study_logs").insert({subject,topic,duration_minutes:Number(mins),studied_at:today()});if(r.error)Err(r.error.message);else{To("");load()}}
+ async function saveWorkout(e:React.FormEvent){e.preventDefault();const el=e.currentTarget as HTMLFormElement;const fd=new FormData(el);const r=await db.from("workout_logs").insert({activity:fd.get("activity"),duration_minutes:Number(fd.get("duration")),workout_date:today()});if(r.error)Err(r.error.message);else load()}
+ async function saveGoal(e:React.FormEvent){e.preventDefault();const r=await db.from("goals").insert({title:goal});if(r.error)Err(r.error.message);else{Go("");load()}}
+ const done=tasks.filter(x=>x.completed).length+checks.filter(x=>x.completed).length,total=tasks.length+habits.length,pct=total?Math.round(done/total*100):0,minutes=study.reduce((n,x)=>n+x.duration_minutes,0),hours=sleep?(new Date(sleep.wake_time).getTime()-new Date(sleep.bedtime).getTime())/3600000:0;
+ if(!session)return <main className="auth"><div className="authbox"><div className="logo"><Sparkles/></div><p className="kicker">YOUR PERSONAL OPERATING SYSTEM</p><h1>Make room for<br/><em>your best life.</em></h1><p className="muted">One calm space for your routines, health, study and goals.</p><form onSubmit={auth}><label>Email</label><input type="email" value={email} onChange={e=>E(e.target.value)} required placeholder="you@example.com"/><label>Password</label><input type="password" minLength={6} value={password} onChange={e=>P(e.target.value)} required placeholder="At least 6 characters"/><button className="primary full" disabled={busy}>{busy?"Please wait…":signup?"Create account":"Sign in"}</button></form><p className="switch">{signup?"Already have an account?":"New to LIFE OS?"} <button onClick={()=>U(!signup)}>{signup?"Sign in":"Create account"}</button></p>{error&&<p className="error">{error}</p>}<small>Your records are private to your account.</small></div></main>;
+ return <div className="app"><aside className="sidebar"><div className="brand"><span className="logo"><Sparkles size={18}/></span><b>LIFE<span>OS</span></b></div><p className="sidecaption">WORKSPACE</p>{sections.map((n,i)=>{const Icon=[LayoutDashboard,CheckCircle2,Target,BookOpen,Moon,Dumbbell,Goal][i];return <button key={n} onClick={()=>Sec(n)} className={"nav "+(section===n?"selected":"")}><Icon size={17}/>{n}{section===n&&<ChevronRight size={15}/>}</button>})}<div className="sidebottom"><CircleUserRound/><span>{session.user.email}</span><button className="iconbtn" onClick={()=>db.auth.signOut()}><LogOut size={16}/></button></div></aside>
+ <main className="main"><header className="top"><div><p className="kicker">YOUR PERSONAL OPERATING SYSTEM</p><h2>{section}</h2></div><div>{new Date(today()+"T12:00:00").toLocaleDateString("en-IN",{weekday:"long",day:"numeric",month:"long"})} <button className="iconbtn" onClick={load}><Activity size={17}/></button></div></header>{error&&<div className="errorbar">{error}<button onClick={()=>Err("")}>×</button></div>}
+ {section==="Overview"&&<><section className="hero"><div><p className="kicker">A NEW DAY, A FRESH START</p><h1>Small steps.<br/><em>Real progress.</em></h1><p>Build a life that feels as good as it looks.</p></div><div className="heroart"><Sparkles size={36}/><span>FOCUS ON WHAT MATTERS</span></div></section><section className="stats"><article><span>DAILY PROGRESS</span><strong>{pct}<small>%</small></strong><div className="progress"><i style={{width:pct+"%"}}/></div><p>{done} of {total} actions complete</p></article><article><span>SLEEP LAST NIGHT</span><strong>{sleep?hours.toFixed(1):"—"}<small>{sleep?"hrs":""}</small></strong><p>{sleep?sleep.quality:"Log your sleep"}</p></article><article><span>STUDY TIME</span><strong>{Math.floor(minutes/60)}<small>h {minutes%60}m</small></strong><p>Focused learning today</p></article><article><span>ACTIVE GOALS</span><strong>{goals.length}</strong><p>Keep moving forward</p></article></section><div className="twocol"><Panel title="Today's tasks" subtitle="Make the important things happen" action={()=>Sec("Tasks")}><TaskList items={tasks.slice(0,6)} toggle={toggleTask}/><form className="addrow" onSubmit={addTask}><input value={task} onChange={e=>Q(e.target.value)} placeholder="Add a task…"/><button><Plus size={17}/></button></form></Panel><Panel title="Daily habits" subtitle="Consistency over perfection" action={()=>Sec("Habits")}><HabitList items={habits.slice(0,7)} checks={checks} toggle={toggleHabit}/></Panel></div><div className="twocol lower"><div className="panel quote"><Flame/><h3>Show up for yourself.</h3><p>You don't need a perfect day. Just keep your promises to yourself.</p></div><div className="panel"><h3>Today's focus</h3><strong className="bigmetric">{minutes}<small> min</small></strong><p className="muted">Across {study.length} focused sessions</p><button className="outline" onClick={()=>Sec("Study")}>Log study session ↗</button></div></div></>}
+ {section==="Tasks"&&<><Intro title="Clear your mind." text="Capture tasks, then work through them one by one."/><div className="panel"><form className="addrow" onSubmit={addTask}><input value={task} onChange={e=>Q(e.target.value)} placeholder="What needs to get done?"/><button><Plus size={17}/> Add task</button></form><TaskList items={tasks} toggle={toggleTask}/></div></>}
+ {section==="Habits"&&<><Intro title="Become who you want to be." text="Daily habits that compound into a better life."/><div className="panel"><HabitList items={habits} checks={checks} toggle={toggleHabit}/></div></>}
+ {section==="Study"&&<><Intro title="Deep work, daily." text="Track BDS revision and everything you learn."/><div className="panel"><form className="entryform" onSubmit={saveStudy}><label>Subject<input value={subject} onChange={e=>Su(e.target.value)}/></label><label>Topic<input value={topic} onChange={e=>To(e.target.value)} placeholder="e.g. Thyroid gland"/></label><label>Minutes<input type="number" min="1" value={mins} onChange={e=>Mi(e.target.value)}/></label><button className="primary">Save study session</button></form><h3>Today's sessions · {minutes} min</h3>{study.map(x=><Record key={x.id} icon={<BookOpen/>} title={x.subject} detail={x.topic} value={x.duration_minutes+" min"}/>)}</div></>}
+ {section==="Sleep"&&<><Intro title="Rest is productive." text="Build a consistent sleep rhythm and recover well."/><div className="panel"><form className="entryform" onSubmit={saveSleep}><label>Bedtime<input type="time" value={bedtime} onChange={e=>Bed(e.target.value)}/></label><label>Wake-up time<input type="time" value={wake} onChange={e=>Wake(e.target.value)}/></label><label>Quality<select value={quality} onChange={e=>Qu(e.target.value)}><option>Great</option><option>Good</option><option>Fair</option><option>Poor</option></select></label><button className="primary">Save sleep log</button></form>{sleep&&<div className="sleepcard"><Moon/><strong>{hours.toFixed(1)} hours</strong><span>{sleep.quality} · Last night's sleep</span></div>}</div></>}
+ {section==="Workouts"&&<><Intro title="Move with purpose." text="Your movement and training log."/><div className="panel"><form className="entryform" onSubmit={saveWorkout}><label>Activity<input name="activity" defaultValue="Walking"/></label><label>Minutes<input name="duration" type="number" defaultValue="30" min="0"/></label><button className="primary">Save workout</button></form>{workouts.map(x=><Record key={x.id} icon={<Dumbbell/>} title={x.activity} detail="Today's workout" value={x.duration_minutes+" min"}/>)}</div></>}
+ {section==="Goals"&&<><Intro title="Give your days direction." text="Turn long-term intentions into visible progress."/><div className="panel"><form className="addrow" onSubmit={saveGoal}><input value={goal} onChange={e=>Go(e.target.value)} placeholder="Add a goal…"/><button><Plus size={17}/> Add goal</button></form>{goals.map(x=><Record key={x.id} icon={<Target/>} title={x.title} detail={x.progress+"% complete"} value="Active"/>)}</div></>}
+ <footer>Designed for progress, not perfection. <span>LIFE OS · {new Date().getFullYear()}</span></footer></main></div>
 }
+function Panel({title,subtitle,action,children}:any){return <section className="panel"><div className="paneltitle"><div><h3>{title}</h3><p>{subtitle}</p></div><button className="textbtn" onClick={action}>View all ↗</button></div>{children}</section>}
+function Intro({title,text}:any){return <div className="sectionintro"><h1>{title}</h1><p>{text}</p></div>}
+function TaskList({items,toggle}:any){return <div className="list">{items.length?items.map((x:any)=><button key={x.id} className={"listrow "+(x.completed?"isdone":"")} onClick={()=>toggle(x)}><span className="tick">{x.completed&&<Check size={13}/>}</span><span className="listcopy"><b>{x.title}</b><small>{x.category||"Personal"}</small></span><span className={"priority "+x.priority}>{x.priority}</span></button>):<p className="empty">Nothing here yet. Add your first task.</p>}</div>}
+function HabitList({items,checks,toggle}:any){return <div className="list">{items.map((x:any)=>{const ok=checks.some((c:any)=>c.habit_id===x.id&&c.completed);return <button key={x.id} className={"listrow "+(ok?"isdone":"")} onClick={()=>toggle(x)}><span className="tick">{ok&&<Check size={13}/>}</span><span className="listcopy"><b>{x.title}</b><small>{x.category} · {x.target_days} days/week</small></span><span className="habitstate">{ok?"Done":"Check in"}</span></button>})}</div>}
+function Record({icon,title,detail,value}:any){return <div className="record">{icon}<span><b>{title}</b><small>{detail}</small></span><strong>{value}</strong></div>}
