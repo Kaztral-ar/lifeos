@@ -4,7 +4,7 @@ import {createClient} from "@/lib/supabase/client";
 import {Activity,BookOpen,Check,CheckCircle2,ChevronRight,Dumbbell,Flame,Goal,LayoutDashboard,Moon,Plus,Sparkles,Target,Trash2,CalendarDays,ChevronLeft} from "lucide-react";
 const db=createClient();
 const today=()=>new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Kolkata",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
-const starters=[["Consistent wake-up","Morning",7],["Morning hygiene & skincare","Self-care",7],["Drink enough water","Health",7],["Walk or move","Health",5],["Focused BDS study","Study",6],["Coding / personal development","Personal",4],["Evening skincare","Self-care",7],["Consistent bedtime","Sleep",7]] as const;
+const starters=[["Breakfast","Nutrition",7],["Morning shower","Self-care",7],["Morning face wash","Self-care",7],["Lunch","Nutrition",7],["Afternoon face wash","Self-care",7],["Games / Coding","Personal",5],["Study","Study",6],["Dinner","Nutrition",7],["Night face wash","Self-care",7]] as const;
 const sections=["Overview","Tasks","Habits","Study","Sleep","Workouts","Goals"] as const;
 export default function Home(){
  const [error,Err]=useState(""),[section,Sec]=useState<string>("Overview");
@@ -15,7 +15,7 @@ export default function Home(){
 
  async function load(){const d=selectedDate;const [a,b,c,d1,e,f,g]=await Promise.all([db.from("tasks").select("*").eq("due_date",d).order("created_at"),db.from("habits").select("*").eq("active",true),db.from("habit_checkins").select("*").eq("checkin_date",d),db.from("sleep_logs").select("*").eq("sleep_date",d).order("created_at",{ascending:false}).limit(1),db.from("study_logs").select("*").eq("studied_at",d),db.from("workout_logs").select("*").eq("workout_date",d),db.from("goals").select("*").eq("status","active")]);if(a.error||b.error||c.error||d1.error||e.error||f.error||g.error){Err(a.error?.message||b.error?.message||c.error?.message||d1.error?.message||e.error?.message||f.error?.message||g.error?.message||"Unable to load LIFE OS data.");return}T(a.data||[]);H(b.data||[]);C(c.data||[]);Sl(d1.data?.[0]||null);St(e.data||[]);W(f.data||[]);G(g.data||[])}
  useEffect(()=>{load()},[selectedDate]);
- useEffect(()=>{(async()=>{const {data}=await db.from("habits").select("id").limit(1);if(!data?.length){await db.from("habits").insert(starters.map(([title,category,target_days])=>({title,category,target_days})));load()}})()},[]);
+ useEffect(()=>{(async()=>{const {data}=await db.from("habits").select("id").eq("active",true).limit(1);if(!data?.length){await db.from("habits").insert(starters.map(([title,category,target_days])=>({title,category,target_days})));load()}})()},[]);
  async function addTask(e:React.FormEvent){e.preventDefault();if(!task.trim())return;const r=await db.from("tasks").insert({title:task,due_date:selectedDate});if(r.error)Err(r.error.message);else{Q("");load()}}
  async function toggleTask(x:any){const r=await db.from("tasks").update({completed:!x.completed,completed_at:!x.completed?new Date().toISOString():null}).eq("id",x.id);if(r.error)Err(r.error.message);else load()}
  async function deleteItem(){if(!deleteTarget)return;let r;if(deleteTarget.type==="task"){r=await db.from("tasks").delete().eq("id",deleteTarget.id)}else{const checksResult=await db.from("habit_checkins").delete().eq("habit_id",deleteTarget.id);if(checksResult.error){Err(checksResult.error.message);return}r=await db.from("habits").delete().eq("id",deleteTarget.id)}if(r.error)Err(r.error.message);else{SetDeleteTarget(null);load()}}
