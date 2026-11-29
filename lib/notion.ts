@@ -1,8 +1,11 @@
+import { getNotionSession } from "@/lib/session";
+
 const BASE = "https://api.notion.com/v1";
 
-function headers() {
-  const token = process.env.NOTION_TOKEN;
-  if (!token) throw new Error("Missing NOTION_TOKEN. Copy .env.example to .env.local and add your Notion integration secret.");
+async function headers() {
+  const session = await getNotionSession();
+  const token = session?.accessToken || process.env.NOTION_TOKEN;
+  if (!token) throw new Error("Connect your Notion workspace to LIFE OS to continue.");
   return {
     Authorization: `Bearer ${token}`,
     "Notion-Version": process.env.NOTION_VERSION || "2022-06-28",
@@ -13,7 +16,7 @@ function headers() {
 export async function notion(path: string, init: RequestInit = {}) {
   const response = await fetch(`${BASE}${path}`, {
     ...init,
-    headers: { ...headers(), ...(init.headers || {}) },
+    headers: { ...(await headers()), ...(init.headers || {}) },
     cache: "no-store"
   });
   const data = await response.json();
