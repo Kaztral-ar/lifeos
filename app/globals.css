@@ -381,3 +381,40 @@ footer span { color: var(--green); }
  .money-row { gap:8px; }
  .money-row>strong { font-size:10px; }
 }
+
+
+/* Money analytics — reference-inspired mobile dashboard */
+.money-analytics { overflow:hidden; padding:0; }
+.money-hero-total { display:flex; flex-direction:column; align-items:center; text-align:center; padding:30px 16px 8px; }
+.money-hero-total label { color:var(--muted); font-size:13px; font-weight:700; letter-spacing:.04em; }
+.money-hero-total strong { margin-top:8px; color:var(--ink); font:850 clamp(38px,8vw,58px)/1.05 Manrope; letter-spacing:-.055em; }
+.money-hero-total small { margin-top:8px; color:var(--muted); font-size:11px; }
+.money-chart-wrap { padding:12px 12px 0; }
+.money-chart { display:block; width:100%; height:auto; overflow:visible; }
+.money-avg-label { fill:#fff; font:700 9px Manrope; }
+.money-month-axis { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:5px; padding:0 3px 16px; }
+.money-month-axis button { border:0; border-radius:30px; padding:8px 2px; color:var(--muted); background:transparent; font:600 11px Manrope; }
+.money-month-axis button.active { color:white; background:#c900c8; }
+.money-tabs { display:flex; gap:8px; padding:16px 16px 10px; border-top:1px solid var(--line); }
+.money-tabs button { border:0; border-radius:30px; padding:10px 18px; color:var(--muted); background:transparent; font:700 12px Manrope; }
+.money-tabs button.active { color:var(--ink); background:#f1f4f5; }
+.money-analytics-list { padding:0 18px 14px; }
+.money-analytics-row { display:flex; align-items:center; gap:13px; padding:15px 0; }
+.money-category-icon { display:grid; place-items:center; width:42px; height:42px; flex:0 0 42px; border:1px solid var(--line); border-radius:50%; font:800 15px Manrope; }
+.money-analytics-copy { min-width:0; flex:1; display:flex; flex-direction:column; gap:7px; }
+.money-analytics-copy>b { color:var(--ink); font-size:14px; font-weight:650; overflow-wrap:anywhere; }
+.money-analytics-copy>i { display:block; width:min(100%,110px); height:7px; overflow:hidden; border-radius:20px; background:#edf0f1; }
+.money-analytics-copy>i>span { display:block; height:100%; border-radius:20px; }
+.money-analytics-copy>small { color:var(--muted); font-size:10px; }
+.money-analytics-row>strong { display:flex; flex-direction:column; align-items:flex-end; gap:5px; color:var(--ink); font:700 14px Manrope; white-space:nowrap; }
+.money-analytics-row>strong small { color:var(--muted); font:500 11px Manrope; }
+@media(max-width:600px) {
+ .money-hero-total { padding-top:24px; }
+ .money-chart-wrap { padding-left:4px; padding-right:4px; }
+ .money-month-axis button { font-size:10px; }
+ .money-tabs { padding-left:14px; }
+ .money-analytics-list { padding-left:14px; padding-right:14px; }
+ .money-analytics-row { gap:10px; }
+ .money-analytics-copy>b { font-size:13px; }
+ .money-analytics-row>strong { font-size:13px; }
+}
