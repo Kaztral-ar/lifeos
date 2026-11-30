@@ -13,7 +13,7 @@ export default function Home(){
  const [selectedDate,SelectDate]=useState(today());
  const [task,Q]=useState(""),[subject,Su]=useState("BDS"),[topic,To]=useState(""),[mins,Mi]=useState("45"),[bedtime,Bed]=useState("23:00"),[wake,Wake]=useState("07:00"),[quality,Qu]=useState("Good"),[goal,Go]=useState(""),[goalDate,SetGoalDate]=useState(today()),[moneyType,SetMoneyType]=useState("expense"),[moneyAmount,SetMoneyAmount]=useState(""),[moneyCategory,SetMoneyCategory]=useState("Food & dining"),[moneyDescription,SetMoneyDescription]=useState(""),[moneyMerchant,SetMoneyMerchant]=useState("");
 
- async function load(){const d=selectedDate,monthDate=new Date(Number(d.slice(0,4)),Number(d.slice(5,7))-1,1),rangeStart=new Date(monthDate.getFullYear(),monthDate.getMonth()-5,1),rangeEnd=new Date(monthDate.getFullYear(),monthDate.getMonth()+1,0),fmt=(x:Date)=>[x.getFullYear(),String(x.getMonth()+1).padStart(2,"0"),String(x.getDate()).padStart(2,"0")].join("-"),monthStart=fmt(rangeStart),monthEnd=fmt(rangeEnd);const [a,b,c,d1,e,f,g,h]=await Promise.all([db.from("tasks").select("*").eq("due_date",d).order("created_at"),db.from("habits").select("*").eq("active",true).order("created_at",{ascending:true}),db.from("habit_checkins").select("*").eq("checkin_date",d),db.from("sleep_logs").select("*").eq("sleep_date",d).order("created_at",{ascending:false}).limit(1),db.from("study_logs").select("*").eq("studied_at",d),db.from("workout_logs").select("*").eq("workout_date",d),db.from("goals").select("*").eq("status","active"),db.from("money_transactions").select("*").gte("transaction_date",monthStart).lte("transaction_date",monthEnd).order("transaction_date",{ascending:false}).order("created_at",{ascending:false})]);if(a.error||b.error||c.error||d1.error||e.error||f.error||g.error||h.error){Err(a.error?.message||b.error?.message||c.error?.message||d1.error?.message||e.error?.message||f.error?.message||g.error?.message||h.error?.message||"Unable to load LIFE OS data.");return}T(a.data||[]);H(b.data||[]);C(c.data||[]);Sl(d1.data?.[0]||null);St(e.data||[]);W(f.data||[]);G(g.data||[]);Money(h.data||[])}
+ async function load(){const d=selectedDate,currentMonthDate=new Date(today()+"T12:00:00"),rangeStart=new Date(currentMonthDate.getFullYear(),currentMonthDate.getMonth()-11,1),rangeEnd=new Date(currentMonthDate.getFullYear(),currentMonthDate.getMonth()+1,0),fmt=(x:Date)=>[x.getFullYear(),String(x.getMonth()+1).padStart(2,"0"),String(x.getDate()).padStart(2,"0")].join("-"),monthStart=fmt(rangeStart),monthEnd=fmt(rangeEnd);const [a,b,c,d1,e,f,g,h]=await Promise.all([db.from("tasks").select("*").eq("due_date",d).order("created_at"),db.from("habits").select("*").eq("active",true).order("created_at",{ascending:true}),db.from("habit_checkins").select("*").eq("checkin_date",d),db.from("sleep_logs").select("*").eq("sleep_date",d).order("created_at",{ascending:false}).limit(1),db.from("study_logs").select("*").eq("studied_at",d),db.from("workout_logs").select("*").eq("workout_date",d),db.from("goals").select("*").eq("status","active"),db.from("money_transactions").select("*").gte("transaction_date",monthStart).lte("transaction_date",monthEnd).order("transaction_date",{ascending:false}).order("created_at",{ascending:false})]);if(a.error||b.error||c.error||d1.error||e.error||f.error||g.error||h.error){Err(a.error?.message||b.error?.message||c.error?.message||d1.error?.message||e.error?.message||f.error?.message||g.error?.message||h.error?.message||"Unable to load LIFE OS data.");return}T(a.data||[]);H(b.data||[]);C(c.data||[]);Sl(d1.data?.[0]||null);St(e.data||[]);W(f.data||[]);G(g.data||[]);Money(h.data||[])}
  useEffect(()=>{load()},[selectedDate]);
  useEffect(()=>{(async()=>{const {data}=await db.from("habits").select("id").eq("active",true).limit(1);if(!data?.length){await db.from("habits").insert(starters.map(([title,category,target_days])=>({title,category,target_days})));load()}})()},[]);
  async function addTask(e:React.FormEvent){e.preventDefault();if(!task.trim())return;const r=await db.from("tasks").insert({title:task,due_date:selectedDate});if(r.error)Err(r.error.message);else{Q("");load()}}
@@ -73,12 +73,13 @@ function CalendarView({selectedDate,onSelect,habitCount,refreshKey}:any){
 
 function MoneySection({transactions,type,setType,amount,setAmount,category,setCategory,description,setDescription,merchant,setMerchant,save,remove,selectedDate}:any){
  const [tab,SetTab]=useState("categories");
- const [activeMonth,SetActiveMonth]=useState(selectedDate.slice(0,7));
+ const [activeMonth,SetActiveMonth]=useState(today().slice(0,7));
  const money=(n:number)=>new Intl.NumberFormat("en-IN",{style:"currency",currency:"INR",maximumFractionDigits:0}).format(n);
  const selectedMonth=new Date(activeMonth+"-01T12:00:00");
  const monthName=selectedMonth.toLocaleDateString("en-IN",{month:"long",year:"numeric"});
- const monthKeys=Array.from({length:6},(_,i)=>{
-  const d=new Date(selectedMonth.getFullYear(),selectedMonth.getMonth()-5+i,1);
+ const currentMonth=new Date(today()+"T12:00:00");
+ const monthKeys=Array.from({length:12},(_,i)=>{
+  const d=new Date(currentMonth.getFullYear(),currentMonth.getMonth()-11+i,1);
   return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0");
  });
  const expenses=transactions.filter((x:any)=>x.transaction_type==="expense");
@@ -91,7 +92,7 @@ function MoneySection({transactions,type,setType,amount,setAmount,category,setCa
   value:expenses.filter((x:any)=>x.transaction_date.startsWith(k)).reduce((n:number,x:any)=>n+Number(x.amount),0)
  }));
  const max=Math.max(average,...monthly.map(x=>x.value),1);
- const points=monthly.map((x,i)=>({x:18+i*64,y:150-(x.value/max)*118,...x}));
+ const points=monthly.map((x,i)=>({x:18+i*(324/(monthly.length-1)),y:150-(x.value/max)*118,...x}));
  const path=points.reduce((d,p,i)=>{
   if(i===0)return "M"+p.x+","+p.y;
   const prev=points[i-1],mid=(prev.x+p.x)/2;
