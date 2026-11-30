@@ -8,7 +8,9 @@ const starters=[["Morning face cleanse","Morning",7],["Brush teeth twice daily",
 const sections=["Overview","Tasks","Habits","Study","Sleep","Workouts","Goals","Spend"] as const;
 type SectionName=(typeof sections)[number];
 export default function Home(){
- const [error,Err]=useState(""),[section,Sec]=useState<SectionName>("Overview");
+ const [error,Err]=useState(""),[section,Sec]=useState<SectionName>("Overview"),[sectionReady,SetSectionReady]=useState(false);
+ useEffect(()=>{const saved=window.localStorage.getItem("lifeos-active-section");if(saved&&sections.includes(saved as SectionName))Sec(saved as SectionName);SetSectionReady(true)},[]);
+ useEffect(()=>{if(sectionReady)window.localStorage.setItem("lifeos-active-section",section)},[section,sectionReady]);
  const [tasks,T]=useState<any[]>([]),[habits,H]=useState<any[]>([]),[checks,C]=useState<any[]>([]),[sleep,Sl]=useState<any>(null),[study,St]=useState<any[]>([]),[workouts,W]=useState<any[]>([]),[goals,G]=useState<any[]>([]),[transactions,Money]=useState<any[]>([]);
  const [deleteTarget,SetDeleteTarget]=useState<any>(null);
  const [selectedDate,SelectDate]=useState(today());
