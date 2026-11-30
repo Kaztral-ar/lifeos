@@ -79,8 +79,8 @@ function MoneySection({transactions,type,setType,amount,setAmount,category,setCa
  const monthName=selectedMonth.toLocaleDateString("en-IN",{month:"long",year:"numeric"});
  const currentMonth=new Date(today()+"T12:00:00");
  const currentMonthKey=today().slice(0,7);
- const monthKeys=Array.from(new Set([...expenses.map((x:any)=>x.transaction_date.slice(0,7)),currentMonthKey])).sort();
  const expenses=transactions.filter((x:any)=>x.transaction_type==="expense");
+ const monthKeys=Array.from(new Set([...expenses.map((x:any)=>x.transaction_date.slice(0,7)),currentMonthKey])).sort();
  const monthExpenses=expenses.filter((x:any)=>x.transaction_date.startsWith(activeMonth));
  const total=monthExpenses.reduce((n:number,x:any)=>n+Number(x.amount),0);
  const average=monthKeys.length?monthKeys.reduce((n,k)=>n+expenses.filter((x:any)=>x.transaction_date.startsWith(k)).reduce((sum:number,x:any)=>sum+Number(x.amount),0),0)/monthKeys.length:0;
