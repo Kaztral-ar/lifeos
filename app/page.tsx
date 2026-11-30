@@ -6,8 +6,9 @@ const db=createClient();
 const today=()=>new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Kolkata",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
 const starters=[["Morning face cleanse","Morning",7],["Brush teeth twice daily","Self-care",7],["Morning shower","Morning",7],["Eat breakfast","Nutrition",7],["Stay hydrated (2–3 L)","Health",7],["Focused BDS study","Study",6],["Eat lunch","Nutrition",7],["Afternoon face cleanse","Afternoon",7],["Coding & gaming","Personal",5],["Eat dinner","Nutrition",7],["Night face cleanse","Night",7],["Plan tomorrow","Personal",7]] as const;
 const sections=["Overview","Tasks","Habits","Study","Sleep","Workouts","Goals","Spend"] as const;
+type SectionName=(typeof sections)[number];
 export default function Home(){
- const [error,Err]=useState(""),[section,Sec]=useState<string>("Overview");
+ const [error,Err]=useState(""),[section,Sec]=useState<SectionName>("Overview");
  const [tasks,T]=useState<any[]>([]),[habits,H]=useState<any[]>([]),[checks,C]=useState<any[]>([]),[sleep,Sl]=useState<any>(null),[study,St]=useState<any[]>([]),[workouts,W]=useState<any[]>([]),[goals,G]=useState<any[]>([]),[transactions,Money]=useState<any[]>([]);
  const [deleteTarget,SetDeleteTarget]=useState<any>(null);
  const [selectedDate,SelectDate]=useState(today());
