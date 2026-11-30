@@ -300,3 +300,41 @@ footer span { color: var(--green); }
 .goal-day-list>div:first-child b { color:#465140; font:700 12px Manrope; }
 .goal-day-list .record { background:transparent; padding:10px 0; border-top:1px solid var(--line); }
 @media(max-width:600px) { .goal-entry { grid-template-columns:1fr; } .goal-entry .primary { width:100%; } }
+
+
+/* Goals calendar — compact monthly planner */
+.goal-calendar-week { grid-template-columns:34px repeat(7,minmax(0,1fr)); align-items:center; }
+.goal-calendar-grid { display:flex; flex-direction:column; gap:6px; }
+.goal-calendar-row { display:grid; grid-template-columns:34px repeat(7,minmax(0,1fr)); gap:6px; }
+.goal-week-number { display:grid; place-items:start center; padding-top:12px; color:#9aa394; font-size:10px; }
+.goal-calendar-day,.goal-calendar-empty { min-width:0; min-height:78px; border:1px solid #edf0e9; border-radius:10px; background:#fbfcfa; }
+.goal-calendar-day { display:flex; flex-direction:column; align-items:flex-start; gap:5px; padding:8px 7px; color:var(--ink); text-align:left; transition:.16s; }
+.goal-calendar-day:hover { border-color:#b9cbb5; background:#f2f7ef; }
+.goal-calendar-day.active { border:1.5px solid var(--green); background:#edf4eb; box-shadow:0 3px 10px rgba(71,118,83,.08); }
+.goal-calendar-day.is-today .goal-date-number { display:grid; place-items:center; width:23px; height:23px; border-radius:7px; background:var(--green); color:white; }
+.goal-calendar-day.outside { opacity:.35; }
+.goal-date-number { font-size:12px; font-weight:750; }
+.goal-event-bars { width:100%; display:flex; flex-direction:column; gap:3px; }
+.goal-event-bar { display:block; height:5px; width:100%; border-radius:5px; background:#258b59; }
+.goal-event-bar.bar-1 { background:#1687b8; }
+.goal-event-bar.bar-2 { background:#b78a36; }
+.goal-calendar-day small { color:#899484; font-size:9px; }
+.goal-deadline-item { display:flex; justify-content:space-between; align-items:center; gap:12px; padding:12px 0; border-top:1px solid var(--line); }
+.goal-deadline-main { min-width:0; display:flex; align-items:center; gap:10px; color:var(--green); }
+.goal-deadline-main>span { min-width:0; display:flex; flex-direction:column; gap:4px; color:var(--ink); }
+.goal-deadline-main b { font-size:12px; overflow-wrap:anywhere; }
+.goal-deadline-main small { color:#98a091; font-size:10px; }
+.goal-deadline-item>strong { flex-shrink:0; color:var(--green-dark); font:700 11px Manrope; text-align:right; }
+.goal-deadline-item>strong.overdue { color:#bd5148; }
+@media(max-width:760px) {
+ .goal-calendar-week,.goal-calendar-row { grid-template-columns:22px repeat(7,minmax(0,1fr)); gap:4px; }
+ .goal-calendar-week span { font-size:9px; }
+ .goal-week-number { font-size:9px; padding-top:10px; }
+ .goal-calendar-day,.goal-calendar-empty { min-height:65px; border-radius:8px; }
+ .goal-calendar-day { padding:6px 4px; gap:5px; }
+ .goal-date-number { font-size:11px; }
+ .goal-event-bar { height:4px; }
+ .goal-calendar-day small { font-size:8px; }
+ .goal-deadline-item { align-items:flex-start; flex-direction:column; gap:7px; }
+ .goal-deadline-item>strong { padding-left:27px; text-align:left; }
+}
