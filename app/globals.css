@@ -468,7 +468,7 @@ footer span { color: var(--green); }
     transform:none;
     box-shadow:none;
     animation:none;
-    transition:background-color .18s ease,color .18s ease;
+    transition:none;
     -webkit-tap-highlight-color:transparent;
   }
   .mobile-nav .nav svg:first-child { width:19px;height:19px;flex:0 0 19px; }
@@ -500,6 +500,7 @@ footer span { color: var(--green); }
   .mobile-nav .nav.selected > span { display:block; }
   .mobile-nav .nav.selected svg:last-child { display:none; }
   .mobile-nav .nav:active { transform:none; }
+  .mobile-nav .nav, .mobile-nav .nav.selected { transition:none !important; animation:none !important; }
   .main { padding-bottom:calc(100px + env(safe-area-inset-bottom)); }
 }
 @media (prefers-reduced-motion:reduce) {
