@@ -517,3 +517,111 @@ footer span { color: var(--green); }
 @media (prefers-reduced-motion:reduce) {
   .mobile-nav .nav { transition:none !important; }
 }
+
+
+/* Global spacing system — consistent rhythm across LIFE OS */
+:root {
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --content-gutter: clamp(20px, 3.2vw, 48px);
+}
+.main {
+  padding: 0 var(--content-gutter) 40px;
+}
+.top {
+  min-height: 88px;
+  padding: 18px 0;
+}
+.top > div:first-child { min-width: 0; }
+.top .kicker { margin: 0; line-height: 1.4; }
+.hero {
+  margin: 24px 0 18px;
+  padding: clamp(24px, 3vw, 36px);
+}
+.stats { gap: 16px; }
+.stats article { padding: 20px; }
+.twocol { gap: 18px; margin-top: 18px; }
+.panel { padding: 22px; }
+.paneltitle { margin-bottom: 18px; }
+.sectionintro { padding: 30px 0 22px; }
+.sectionintro h1 { margin: 0 0 9px; }
+.sectionintro p { max-width: 680px; margin: 0; }
+.entryform { gap: 16px; margin: 8px 0 24px; }
+.entryform label { gap: 8px; }
+.addrow { gap: 10px; margin-top: 16px; }
+.listrow { gap: 12px; padding: 14px 2px; }
+.record { gap: 14px; padding: 15px 2px; }
+.calendar-panel { margin-top: 18px; padding: 22px; }
+.money-entry-panel, .money-history { margin-top: 18px; }
+.money-summary { gap: 14px; margin-bottom: 18px; }
+.goals-calendar { margin-top: 18px; }
+.sleepcard { margin-top: 20px; padding: 18px 20px; }
+.errorbar { margin: 16px 0; }
+footer { padding: 32px 0 8px; }
+
+/* Keep content widths and gutters balanced on tablets */
+@media (max-width: 1100px) {
+  .main { padding: 0 24px 36px; }
+  .stats { gap: 12px; }
+  .twocol { gap: 14px; }
+}
+
+/* Mobile spacing: one consistent 16px page gutter and 16px section rhythm */
+@media (max-width: 760px) {
+  .main {
+    padding: 0 16px calc(96px + env(safe-area-inset-bottom));
+  }
+  .top {
+    min-height: 70px;
+    padding: 12px 0;
+    gap: 10px;
+  }
+  .top h2 { margin-top: 3px; }
+  .hero {
+    margin: 16px 0;
+    padding: 20px 18px;
+    min-height: 158px;
+    gap: 12px;
+  }
+  .stats { gap: 10px; }
+  .stats article { padding: 14px; min-height: 112px; }
+  .twocol { gap: 12px; margin-top: 14px; }
+  .panel { padding: 16px; }
+  .paneltitle { gap: 10px; margin-bottom: 14px; }
+  .sectionintro { padding: 24px 0 16px; }
+  .sectionintro h1 { margin-bottom: 7px; }
+  .entryform { gap: 12px; margin: 6px 0 20px; }
+  .addrow { gap: 8px; margin-top: 14px; }
+  .listrow { gap: 10px; padding: 13px 1px; }
+  .record { gap: 11px; padding: 13px 1px; }
+  .calendar-panel { margin-top: 14px; padding: 15px; }
+  .calendar-head { gap: 10px; margin-bottom: 12px; }
+  .calendar-summary { margin-top: 14px; padding: 12px; }
+  .money-summary { gap: 9px; margin-bottom: 14px; }
+  .money-entry-panel, .money-history { margin-top: 14px; }
+  .money-hero-total { padding: 24px 14px 8px; }
+  .money-tabs { padding: 14px 14px 9px; }
+  .money-analytics-list { padding: 0 14px 12px; }
+  .money-analytics-row { padding: 12px 0; }
+  .goals-calendar { margin-top: 14px; }
+  .goal-day-list { margin-top: 14px; padding: 12px; }
+  .sleepcard { margin-top: 16px; padding: 14px; gap: 10px; }
+  .errorbar { margin: 12px 0; }
+  footer { padding: 24px 0 6px; }
+}
+
+/* Small phones: preserve breathing room without causing horizontal overflow */
+@media (max-width: 380px) {
+  .main { padding-left: 13px; padding-right: 13px; }
+  .hero { padding: 17px 15px; }
+  .stats { gap: 8px; }
+  .stats article { padding: 12px; }
+  .panel { padding: 14px; }
+  .calendar-panel { padding: 12px; }
+  .money-hero-total { padding-left: 10px; padding-right: 10px; }
+}
