@@ -24,8 +24,21 @@ export default function Home(){
  async function saveSleep(e:React.FormEvent){e.preventDefault();const d=today(),assessment=getSleepAssessment(bedtime,wake,d);const r=await db.from("sleep_logs").insert({sleep_date:d,bedtime:assessment.bedAt.toISOString(),wake_time:assessment.wakeAt.toISOString(),quality:assessment.label});if(r.error)Err(r.error.message);else load()}
  async function saveStudy(e:React.FormEvent){e.preventDefault();const r=await db.from("study_logs").insert({subject,topic,duration_minutes:Number(mins),studied_at:today()});if(r.error)Err(r.error.message);else{To("");load()}}
  async function saveWorkout(e:React.FormEvent){e.preventDefault();const el=e.currentTarget as HTMLFormElement;const fd=new FormData(el);const r=await db.from("workout_logs").insert({activity:fd.get("activity"),duration_minutes:Number(fd.get("duration")),workout_date:today()});if(r.error)Err(r.error.message);else load()}
- async function saveGoal(e:React.FormEvent){e.preventDefault();if(!goal.trim())return;const r=await db.from("goals").insert({title:goal,target_date:goalDate||null});if(r.error)Err(r.error.message);else{Go("");load()}}
- async function saveMoney(e:React.FormEvent){e.preventDefault();const amount=Number(moneyAmount);if(!Number.isFinite(amount)||amount<=0){Err("Enter an amount greater than zero.");return}const r=await db.from("money_transactions").insert({transaction_type:moneyType,amount,category:moneyCategory,merchant:moneyMerchant.trim(),description:moneyDescription.trim(),transaction_date:today()});if(r.error)Err(r.error.message);else{SetMoneyAmount("");SetMoneyDescription("");SetMoneyMerchant("");load()}}
+ async function saveGoal(e:React.FormEvent){
+  e.preventDefault();
+  if(!goal.trim())return;
+  const r=await db.from("goals").insert({title:goal,target_date:goalDate||null});
+  if(r.error)Err(r.error.message);
+  else{Go("");load()}
+}
+async function saveMoney(e:React.FormEvent){
+  e.preventDefault();
+  const amount=Number(moneyAmount);
+  if(!Number.isFinite(amount)||amount<=0){Err("Enter an amount greater than zero.");return}
+  const r=await db.from("money_transactions").insert({transaction_type:moneyType,amount,category:moneyCategory,merchant:moneyMerchant.trim(),description:moneyDescription.trim(),transaction_date:today()});
+  if(r.error)Err(r.error.message);
+  else{SetMoneyAmount("");SetMoneyDescription("");SetMoneyMerchant("");load()}
+}
  const done=tasks.filter(x=>x.completed).length+checks.filter(x=>x.completed).length,total=tasks.length+habits.length,pct=total?Math.round(done/total*100):0,minutes=study.reduce((n,x)=>n+x.duration_minutes,0),hours=sleep?(new Date(sleep.wake_time).getTime()-new Date(sleep.bedtime).getTime())/3600000:0;
  return <div className="app"><aside className="sidebar"><div className="brand"><span className="logo"><Sparkles size={18}/></span><b>LIFE<span>OS</span></b></div><p className="sidecaption">WORKSPACE</p>{sections.map((n,i)=>{const Icon=[LayoutDashboard,CheckCircle2,Target,BookOpen,Moon,Dumbbell,Goal,Wallet][i];return <button key={n} onClick={()=>Sec(n)} className={"nav "+(section===n?"selected":"")}><Icon size={17}/><span>{n}</span>{section===n&&<ChevronRight size={15}/>}</button>})}</aside>
  <main className="main"><header className="top"><div><p className="kicker">YOUR PERSONAL OPERATING SYSTEM</p><h2>{section}</h2></div><div>{new Date(today()+"T12:00:00").toLocaleDateString("en-IN",{weekday:"long",day:"numeric",month:"long"})} <button className="iconbtn" onClick={load}><Activity size={17}/></button></div></header>{error&&<div className="errorbar">{error}<button onClick={()=>Err("")}>×</button></div>}{deleteTarget&&<div className="modalbackdrop" onClick={()=>SetDeleteTarget(null)}><section className="delete-modal" role="dialog" aria-modal="true" aria-labelledby="delete-title" onClick={e=>e.stopPropagation()}><div className="delete-icon"><Trash2 size={22}/></div><p className="modal-eyebrow">DELETE {deleteTarget.type==="task"?"TASK":deleteTarget.type==="sleep"?"SLEEP LOG":deleteTarget.type==="goal"?"GOAL":deleteTarget.type==="money"?"TRANSACTION":"HABIT"}</p><h3 id="delete-title">Remove this {deleteTarget.type==="sleep"?"sleep log":deleteTarget.type==="goal"?"goal":deleteTarget.type==="money"?"transaction":deleteTarget.type}?</h3><p className="modal-copy">“{deleteTarget.title}” will be permanently deleted. This action can’t be undone.</p><div className="modal-actions"><button className="cancel-delete" onClick={()=>SetDeleteTarget(null)}>Keep {deleteTarget.type==="sleep"?"sleep log":deleteTarget.type}</button><button className="confirm-delete" onClick={deleteItem}>Delete {deleteTarget.type==="sleep"?"sleep log":deleteTarget.type}</button></div></section></div>}
