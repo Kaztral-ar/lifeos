@@ -109,7 +109,7 @@ function MoneySection({transactions,type,setType,amount,setAmount,category,setCa
   acc[k].count++;
   return acc;
  },{})).sort((a:any,b:any)=>b.value-a.value);
- const palette=["#d95767","#3eb879","#f49a25","#8c70d6","#299ac0","#d17bb0"];
+ const palette=["#477653","#7c9b68","#a6b98a","#315d3d","#b6a77a","#6f8f82"];
  const top=tab==="categories"?categories:merchants;
  const maxRow=Math.max(1,...top.map((x:any)=>x.value));
  const visibleTransactions=transactions.filter((x:any)=>x.transaction_date.startsWith(activeMonth));
@@ -123,25 +123,25 @@ function MoneySection({transactions,type,setType,amount,setAmount,category,setCa
      <small>{monthName} · {monthExpenses.length} expenses</small>
     </div>
     <div className="money-chart-wrap">
-     <svg className="money-chart" viewBox="0 0 360 190" role="img" aria-label="Monthly expense trend for the last six months">
+     <svg className="money-chart" viewBox="0 0 360 190" role="img" aria-label="Monthly expense trend">
       <defs>
        <linearGradient id="moneyLine" x1="0" x2="1">
-        <stop offset="0%" stopColor="#e8a1dc"/>
-        <stop offset="100%" stopColor="#c900c8"/>
+        <stop offset="0%" stopColor="#9bbd91"/>
+        <stop offset="100%" stopColor="#477653"/>
        </linearGradient>
       </defs>
       <line x1="0" y1={150-(average/max)*118} x2="360" y2={150-(average/max)*118} stroke="#d9dce2" strokeDasharray="4 5"/>
       {points.filter(p=>p.key===activeMonth).map(p=>(
-       <rect key={"active-"+p.key} x={p.x-16} y="8" width="32" height="166" rx="16" fill="#f5f7fa"/>
+       <rect key={"active-"+p.key} x={p.x-16} y="8" width="32" height="166" rx="16" fill="#edf4eb"/>
       ))}
-      <rect x="4" y={Math.max(8,132-(average/max)*118)} width="76" height="20" rx="10" fill="#858585"/>
+      <rect x="4" y={Math.max(8,132-(average/max)*118)} width="76" height="20" rx="10" fill="#477653"/>
       <text x="11" y={Math.max(22,146-(average/max)*118)} className="money-avg-label">AVG {money(average)}</text>
       <path d={path} fill="none" stroke="url(#moneyLine)" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round"/>
       {points.map(p=>(
-       <circle key={p.key} cx={p.x} cy={p.y} r={p.key===activeMonth?7:3.5} fill="#c900c8" stroke="white" strokeWidth="2"/>
+       <circle key={p.key} cx={p.x} cy={p.y} r={p.key===activeMonth?7:3.5} fill="#477653" stroke="white" strokeWidth="2"/>
       ))}
      </svg>
-     <div className="money-month-axis">
+     <div className="money-month-axis" style={{gridTemplateColumns:"repeat("+monthly.length+",minmax(0,1fr))"}}>
       {monthly.map(x=>(
        <button key={x.key} className={x.key===activeMonth?"active":""} onClick={()=>SetActiveMonth(x.key)}>{x.label}</button>
       ))}
