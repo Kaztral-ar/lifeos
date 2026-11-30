@@ -392,12 +392,12 @@ footer span { color: var(--green); }
 .money-chart-wrap { padding:12px 12px 0; }
 .money-chart { display:block; width:100%; height:auto; overflow:visible; }
 .money-avg-label { fill:#fff; font:700 9px Manrope; }
-.money-month-axis { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:5px; padding:0 3px 16px; }
+.money-month-axis { display:grid; grid-auto-flow:column; grid-auto-columns:minmax(0,1fr); gap:5px; padding:0 3px 16px; }
 .money-month-axis button { border:0; border-radius:30px; padding:8px 2px; color:var(--muted); background:transparent; font:600 11px Manrope; }
-.money-month-axis button.active { color:white; background:#c900c8; }
+.money-month-axis button.active { color:white; background:var(--green); }
 .money-tabs { display:flex; gap:8px; padding:16px 16px 10px; border-top:1px solid var(--line); }
 .money-tabs button { border:0; border-radius:30px; padding:10px 18px; color:var(--muted); background:transparent; font:700 12px Manrope; }
-.money-tabs button.active { color:var(--ink); background:#f1f4f5; }
+.money-tabs button.active { color:var(--green-dark); background:var(--mint); }
 .money-analytics-list { padding:0 18px 14px; }
 .money-analytics-row { display:flex; align-items:center; gap:13px; padding:15px 0; }
 .money-category-icon { display:grid; place-items:center; width:42px; height:42px; flex:0 0 42px; border:1px solid var(--line); border-radius:50%; font:800 15px Manrope; }
