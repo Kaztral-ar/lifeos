@@ -107,7 +107,7 @@ function AuthGate(){
  if(session)return <Dashboard/>;
  return <div className="auth-screen"><form className="auth-card" onSubmit={submit}><div className="auth-brand"><span>✦</span><b>LIFE<span>OS</span></b></div><p className="kicker">YOUR PERSONAL WORKSPACE</p><h1>{mode==="signup"?"Create your account":"Welcome back."}</h1><p className="auth-sub">{mode==="signup"?"Set up your private LIFE OS account.":"Sign in to continue to your dashboard."}</p><label>Username<input autoComplete="username" autoCapitalize="none" value={username} onChange={e=>SetUsername(e.target.value)} placeholder="your_username" required/></label><label>Password<input type="password" autoComplete={mode==="signup"?"new-password":"current-password"} value={password} onChange={e=>SetPassword(e.target.value)} placeholder="At least 8 characters" required/></label>{message&&<p className="auth-message">{message}</p>}<button className="primary auth-submit" disabled={busy}>{busy?"Please wait…":mode==="signup"?"Create account":"Sign in"}</button><button type="button" className="auth-switch" onClick={()=>{SetMode(mode==="signup"?"login":"signup");SetMessage("")}}>{mode==="signup"?"Already have an account? Sign in":"First time here? Create account"}</button><small className="auth-foot">Your session stays active until you sign out.</small></form></div>
 }
-\nfunction SubjectAddButton({onQuick,onLong}:any){
+function SubjectAddButton({onQuick,onLong}:any){
  const timer=useRef<any>(null),longPressed=useRef(false);
  const start=()=>{longPressed.current=false;if(timer.current)window.clearTimeout(timer.current);timer.current=window.setTimeout(()=>{longPressed.current=true;onLong()},550)};
  const stop=()=>{if(timer.current){window.clearTimeout(timer.current);timer.current=null}};
