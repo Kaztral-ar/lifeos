@@ -754,3 +754,20 @@ button:focus-visible, a:focus-visible {
  .tomorrow-plan .paneltitle { align-items:flex-start; }
  .plan-count { margin-top:2px; }
 }
+
+
+/* Multiple sleep sessions and daily total */
+.sleep-total { display:flex; flex-direction:column; gap:5px; margin:18px 0 12px; padding:17px 18px; border:1px solid var(--line); border-radius:14px; background:var(--surface-soft); }
+.sleep-total>span { color:var(--muted); font-size:9px; font-weight:800; letter-spacing:.12em; }
+.sleep-total>strong { color:var(--green-dark); font:800 27px Manrope; letter-spacing:-.04em; }
+.sleep-total>small { color:var(--muted); font-size:11px; }
+.sleep-sessions { display:flex; flex-direction:column; gap:8px; }
+.sleepcard { display:flex; align-items:center; gap:12px; min-width:0; }
+.sleep-session-copy { min-width:0; flex:1; display:flex; flex-direction:column; gap:5px; }
+.sleep-session-copy>strong { color:var(--ink); font:750 15px Manrope; }
+.sleep-session-copy>span { color:var(--muted); font-size:11px; overflow-wrap:anywhere; }
+@media(max-width:760px) {
+ .sleep-total { padding:14px; }
+ .sleep-total>strong { font-size:24px; }
+ .sleepcard { gap:9px; }
+}
