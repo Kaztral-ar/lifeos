@@ -771,3 +771,33 @@ button:focus-visible, a:focus-visible {
  .sleep-total>strong { font-size:24px; }
  .sleepcard { gap:9px; }
 }
+
+
+/* Header date with live local time beneath */
+.top-date {
+  display:grid !important;
+  grid-template-columns:auto 34px;
+  grid-template-rows:auto auto;
+  align-items:center;
+  column-gap:10px;
+  row-gap:3px;
+  color:var(--muted);
+  font-size:12px;
+  font-weight:600;
+  white-space:nowrap;
+}
+.top-date>span { grid-column:1; grid-row:1; }
+.top-date>small {
+  grid-column:1;
+  grid-row:2;
+  justify-self:end;
+  color:var(--green);
+  font-size:11px;
+  font-weight:700;
+  font-variant-numeric:tabular-nums;
+}
+.top-date>.iconbtn { grid-column:2; grid-row:1 / span 2; }
+@media(max-width:760px) {
+  .top-date { column-gap:7px; font-size:10px !important; }
+  .top-date>small { font-size:10px; }
+}
