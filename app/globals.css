@@ -879,3 +879,24 @@ button:focus-visible, a:focus-visible {
  .subject-topic-form { grid-template-columns:1fr; }
  .subject-topic-form>div { grid-column:auto; }
 }
+
+
+/* LIFE OS account gate */
+.auth-screen{min-height:100vh;display:grid;place-items:center;padding:24px;background:radial-gradient(circle at 15% 10%,#e8f1e5 0,transparent 34%),#f6f8f4}
+.auth-card{width:min(100%,410px);display:grid;gap:15px;padding:clamp(24px,6vw,38px);border:1px solid #e4e9e1;border-radius:22px;background:#fff;box-shadow:0 18px 60px #263b2510}
+.auth-brand{display:flex;align-items:center;gap:10px;margin-bottom:14px;font-size:18px;letter-spacing:-.04em}
+.auth-brand>span{display:grid;place-items:center;width:34px;height:34px;border-radius:11px;background:#eaf2e7;color:#477653}
+.auth-brand b span{color:#73936c}
+.auth-card .kicker{margin:0;color:#779071;font-size:10px;font-weight:800;letter-spacing:.13em}
+.auth-card h1{margin:0;color:#20291f;font-size:clamp(27px,6vw,34px);letter-spacing:-.055em}
+.auth-sub{margin:-7px 0 7px;color:#778174;font-size:13px;line-height:1.6}
+.auth-card label{display:grid;gap:7px;color:#657061;font-size:11px;font-weight:750}
+.auth-card input{width:100%;padding:12px 13px;border:1px solid #e0e6dc;border-radius:10px;background:#fbfcfa;color:#20291f;font:inherit;font-size:14px;outline:none}
+.auth-card input:focus{border-color:#779b70;box-shadow:0 0 0 3px #779b7018}
+.auth-submit{width:100%;min-height:44px;justify-content:center}
+.auth-switch{padding:8px;border:0;background:transparent;color:#477653;font-size:12px;font-weight:750;cursor:pointer}
+.auth-foot{margin-top:3px;color:#929b8e;text-align:center;font-size:10px}
+.auth-message{margin:0;padding:10px 12px;border:1px solid #f0d7c7;border-radius:9px;background:#fff8f3;color:#9a5535;font-size:11px;line-height:1.5;overflow-wrap:anywhere}
+.auth-logout{margin:14px 10px 10px;color:var(--muted)}
+.auth-logout:hover{color:#a33e35}
+@media(max-width:760px){.auth-logout{display:none}}
