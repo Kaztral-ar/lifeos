@@ -855,3 +855,7 @@ button:focus-visible, a:focus-visible {
 .study-subject-card .hold-actions { border-top:1px solid #f0f3ed; }
 .study-subject-card .hold-actions .study-topic-check { border-top:0; }
 @media(max-width:760px) { .study-tools { padding:16px; } .study-tools .paneltitle { align-items:flex-start; flex-direction:column; } .study-tools .paneltitle button { width:100%; } .study-tools .study-entry { grid-template-columns:1fr; } }
+
+.study-subject-controls { display:flex; align-items:center; gap:7px; }
+.study-subject-delete { display:grid; place-items:center; width:30px; height:30px; border:1px solid #e8ece5; border-radius:9px; color:#9a625d; background:transparent; cursor:pointer; transition:background .15s,border-color .15s,color .15s; }
+.study-subject-delete:hover { border-color:#e8c9c5; color:#a33e35; background:#fff5f3; }
