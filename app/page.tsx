@@ -103,7 +103,14 @@ function SubjectAddButton({onQuick,onLong}:any){
  useEffect(()=>()=>stop(),[]);
  return <button type="button" className="study-subject-add" aria-label="Add topics; hold to import JSON" title="Tap to add a topic · Hold to import JSON" onTouchStart={start} onTouchEnd={stop} onTouchMove={stop} onTouchCancel={stop} onMouseDown={start} onMouseUp={stop} onMouseLeave={stop} onContextMenu={e=>{e.preventDefault();longPressed.current=true;onLong()}} onClick={e=>{if(longPressed.current){e.preventDefault();longPressed.current=false;return}onQuick()}}><Plus size={17}/></button>
 }
-function HoldDeleteAction({children,onDelete}:any){\n const [shown,Show]=useState(false),timer=useRef<any>(null),suppressClick=useRef(false);\n const start=()=>{if(timer.current)window.clearTimeout(timer.current);timer.current=window.setTimeout(()=>{suppressClick.current=true;Show(true)},550)};\n const stop=()=>{if(timer.current){window.clearTimeout(timer.current);timer.current=null}};\n useEffect(()=>()=>stop(),[]);\n return <div className="hold-actions" onContextMenu={e=>{e.preventDefault();Show(true)}} onTouchStart={start} onTouchEnd={stop} onTouchMove={stop} onTouchCancel={stop} onClickCapture={e=>{if(suppressClick.current){e.preventDefault();e.stopPropagation();suppressClick.current=false}}}>{children}{shown&&<div className="hold-action-bar"><button type="button" className="hold-delete" onClick={()=>{Show(false);onDelete()}}>Delete subject</button></div>}</div>\n}\nfunction HoldActions({children,onEdit,onDelete}:any){
+function HoldDeleteAction({children,onDelete}:any){
+ const [shown,Show]=useState(false),timer=useRef<any>(null),suppressClick=useRef(false);
+ const start=()=>{if(timer.current)window.clearTimeout(timer.current);timer.current=window.setTimeout(()=>{suppressClick.current=true;Show(true)},550)};
+ const stop=()=>{if(timer.current){window.clearTimeout(timer.current);timer.current=null}};
+ useEffect(()=>()=>stop(),[]);
+ return <div className="hold-actions" onContextMenu={e=>{e.preventDefault();Show(true)}} onTouchStart={start} onTouchEnd={stop} onTouchMove={stop} onTouchCancel={stop} onClickCapture={e=>{if(suppressClick.current){e.preventDefault();e.stopPropagation();suppressClick.current=false}}}>{children}{shown&&<div className="hold-action-bar"><button type="button" className="hold-delete" onClick={()=>{Show(false);onDelete()}}>Delete subject</button></div>}</div>
+}
+function HoldActions({children,onEdit,onDelete}:any){
  const [shown,Show]=useState(false),timer=useRef<any>(null),suppressClick=useRef(false);
  const start=()=>{if(timer.current)window.clearTimeout(timer.current);timer.current=window.setTimeout(()=>{suppressClick.current=true;Show(true)},550)};
  const stop=()=>{if(timer.current){window.clearTimeout(timer.current);timer.current=null}};
