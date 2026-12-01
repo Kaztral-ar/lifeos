@@ -859,3 +859,23 @@ button:focus-visible, a:focus-visible {
 .study-subject-controls { display:flex; align-items:center; gap:7px; }
 .study-subject-delete { display:grid; place-items:center; width:30px; height:30px; border:1px solid #e8ece5; border-radius:9px; color:#9a625d; background:transparent; cursor:pointer; transition:background .15s,border-color .15s,color .15s; }
 .study-subject-delete:hover { border-color:#e8c9c5; color:#a33e35; background:#fff5f3; }
+
+/* Subject-first study checklist controls */
+.study-subject-row { display:flex; align-items:center; justify-content:space-between; gap:12px; min-height:42px; padding-bottom:12px; border-bottom:1px solid var(--line); }
+.study-subject-name { min-width:0; padding:4px 0; }
+.study-subject-name h3 { margin:0; color:var(--ink); font-size:16px; font-weight:800; letter-spacing:-.025em; overflow-wrap:anywhere; }
+.study-subject-row .hold-actions { flex:1; min-width:0; }
+.study-subject-add { display:grid; place-items:center; width:34px; height:34px; flex:0 0 34px; border:1px solid #dce7d8; border-radius:10px; color:var(--green-dark); background:var(--mint); cursor:pointer; touch-action:pan-y; }
+.study-subject-add:active { transform:scale(.96); }
+.subject-topic-form { display:grid; grid-template-columns:1fr 1.4fr; gap:10px; margin:14px 0 6px; padding:13px; border:1px solid var(--line); border-radius:12px; background:var(--surface-soft); }
+.subject-topic-form label { display:grid; gap:6px; min-width:0; color:var(--muted); font-size:10px; font-weight:750; }
+.subject-topic-form input { width:100%; min-width:0; padding:10px; }
+.subject-topic-form>div { display:flex; grid-column:1/-1; justify-content:flex-end; gap:8px; }
+.subject-topic-form button { padding:9px 13px; border-radius:9px; font-size:11px; font-weight:750; }
+.subject-json-form { margin:12px 0 8px; padding:13px; border:1px solid var(--line); border-radius:12px; background:var(--surface-soft); }
+.study-subject-card .study-topic-group:first-of-type { margin-top:12px; }
+@media(max-width:600px) {
+ .study-subject-row { padding-bottom:10px; }
+ .subject-topic-form { grid-template-columns:1fr; }
+ .subject-topic-form>div { grid-column:auto; }
+}
