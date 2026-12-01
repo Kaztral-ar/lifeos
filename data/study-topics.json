@@ -1,0 +1,97 @@
+{
+  "Anatomy": [
+    "General anatomy",
+    "Osteology",
+    "Scalp",
+    "Face",
+    "Parotid gland",
+    "Submandibular gland",
+    "Tongue",
+    "Pharynx",
+    "Larynx",
+    "Thyroid gland",
+    "Cervical fascia",
+    "Triangles of neck",
+    "TMJ",
+    "Muscles of mastication",
+    "Cranial nerves",
+    "Head and neck blood supply",
+    "Head and neck lymphatic drainage"
+  ],
+  "Physiology": [
+    "Blood",
+    "Cardiovascular system",
+    "Respiratory system",
+    "Digestive system",
+    "Renal physiology",
+    "Nerve and muscle",
+    "Endocrine system",
+    "Reproductive system",
+    "Special senses"
+  ],
+  "Biochemistry": [
+    "Carbohydrates",
+    "Glycolysis",
+    "Gluconeogenesis",
+    "Glycogen metabolism",
+    "Lipid metabolism",
+    "Beta oxidation",
+    "Proteins",
+    "Enzymes",
+    "Vitamins",
+    "Minerals",
+    "Blood buffers",
+    "Renal regulation of pH",
+    "Liver function tests",
+    "Renal function tests",
+    "Hemoglobinopathies",
+    "Molecular biology"
+  ],
+  "Dental Anatomy": [
+    "Tooth morphology",
+    "Permanent maxillary incisors",
+    "Permanent mandibular incisors",
+    "Canines",
+    "Premolars",
+    "Molars",
+    "Deciduous teeth",
+    "Chronology of tooth development",
+    "Occlusion"
+  ],
+  "Oral Histology": [
+    "Enamel",
+    "Dentin",
+    "Pulp",
+    "Cementum",
+    "Periodontal ligament",
+    "Alveolar bone",
+    "Oral mucosa",
+    "Salivary glands",
+    "Tooth development"
+  ],
+  "General Pathology": [
+    "Cell injury",
+    "Inflammation",
+    "Healing and repair",
+    "Hemodynamic disorders",
+    "Neoplasia",
+    "Immunity"
+  ],
+  "Microbiology": [
+    "Bacteriology",
+    "Virology",
+    "Mycology",
+    "Immunology",
+    "Sterilization and disinfection",
+    "Infection control"
+  ],
+  "Dental Materials": [
+    "Gypsum products",
+    "Impression materials",
+    "Waxes",
+    "Dental cements",
+    "Composites",
+    "Amalgam",
+    "Acrylic resins"
+  ]
+}
