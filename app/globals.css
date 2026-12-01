@@ -739,3 +739,18 @@ button:focus-visible, a:focus-visible {
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
 }
+
+
+/* Tomorrow planning panel */
+.tomorrow-plan { margin-top: var(--section-gap); border-color:#dce8d8; background:linear-gradient(145deg,#ffffff 0%,#f8fbf6 100%); }
+.tomorrow-plan .paneltitle { align-items:center; }
+.tomorrow-plan .paneltitle h3 { display:flex; align-items:center; gap:8px; }
+.tomorrow-plan .paneltitle p { max-width:520px; }
+.plan-count { flex:0 0 auto; padding:7px 10px; border-radius:30px; background:var(--mint); color:var(--green-dark); font-size:11px; font-weight:800; }
+.tomorrow-plan .addrow { margin-top:8px; }
+.tomorrow-plan .list { margin-top:5px; }
+@media(max-width:760px) {
+ .tomorrow-plan { margin-top:14px; }
+ .tomorrow-plan .paneltitle { align-items:flex-start; }
+ .plan-count { margin-top:2px; }
+}
