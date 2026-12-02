@@ -900,3 +900,8 @@ button:focus-visible, a:focus-visible {
 .auth-logout{margin:14px 10px 10px;color:var(--muted)}
 .auth-logout:hover{color:#a33e35}
 @media(max-width:760px){.auth-logout{display:none}}
+
+
+/* Task completion status labels */
+.task-status { display: inline-flex; width: fit-content; margin-top: 4px; padding: 2px 7px; border-radius: 999px; background: #fff4e5; color: #98631d; font-size: 10px; font-weight: 650; line-height: 1.5; }
+.task-status.complete { background: #eaf3e8; color: #477653; }
